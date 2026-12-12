@@ -351,7 +351,13 @@ export class Consola {
   }
 
   _logFn(defaults: InputLogObject, args: any[], isRaw?: boolean) {
-    if (((defaults.level as number) || 0) > this.level) {
+    const overrides: InputLogObject | undefined =
+      !isRaw && args.length === 1 && isLogObj(args[0]) ? args[0] : undefined;
+    const level = _normalizeLogLevel(
+      overrides?.level ?? defaults.level,
+      this.options.types,
+    );
+    if (level > this.level) {
       return false;
     }
 
@@ -360,13 +366,12 @@ export class Consola {
       date: new Date(),
       args: [],
       ...defaults,
-      level: _normalizeLogLevel(defaults.level, this.options.types),
+      ...overrides,
+      level,
     };
 
     // Consume arguments
-    if (!isRaw && args.length === 1 && isLogObj(args[0])) {
-      Object.assign(logObj, args[0]);
-    } else {
+    if (!overrides) {
       logObj.args = [...args];
     }
 

@@ -34,6 +34,27 @@ describe("consola", () => {
     expect(logs.length).toBe(0);
   });
 
+  test("filters structured messages by their explicit level", () => {
+    const logs: LogObject[] = [];
+    const consola = createConsola({
+      level: LogLevels.warn,
+      reporters: [{ log: (log) => logs.push(log) }],
+    });
+
+    consola.log({ message: "important", level: LogLevels.error });
+    consola.error({ message: "not important", level: LogLevels.debug });
+    consola.warn("default level");
+    consola.log.raw({
+      message: "raw keeps method level",
+      level: LogLevels.error,
+    });
+
+    expect(logs.map(({ args, level }) => [args[0], level])).toEqual([
+      ["important", LogLevels.error],
+      ["default level", LogLevels.warn],
+    ]);
+  });
+
   test("can see spams without ending log", async () => {
     const logs: LogObject[] = [];
     const TestReporter: ConsolaReporter = {
